@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import copy as c
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,7 +45,7 @@ if __name__ == "__main__":
     PELDA = 0
     GAME  = 0
     TRAIN = 1
-    BATTLE = 0
+    BATTLE = 1
 
     if PELDA == 1:
         print("Minimax és Minimax alpha-beta vágás algoritmusok összehasonlítása:")
@@ -88,19 +89,32 @@ if __name__ == "__main__":
         game = infinite_tictactoe()
         player_mcts = mcts_player()
         
-        # Tanítás folytatása egy file alapján
-        # experience_name = 'mcts-infinite_tictactoe-i600-c1.41'
-        # player_mcts.set_experience(experience_name)
 
-        # player_mcts.train(game, 1000, 10)
-        runtime(player_mcts.train, game, 2000, 10)
+        print('Tanítás:')
+        # Első 100 iteráció tanítása 10-es lépésekkel elmentve
+        # player_mcts.train(game, 100, 10)
+        runtime(player_mcts.train, game, 100, 10)
+        print()
+
+
+        # Tanítás folytatása 1000-es iterációig 100-as lépésekkel
+        experience_name = 'mcts-infinite_tictactoe-i100-c1.41'
+        player_mcts.set_experience(experience_name)
+
+        runtime(player_mcts.train, game, 900, 9)
+        print('\n\n')
 
 
     if BATTLE == 1:
-        PLAY = 1
+        PLAY = 1    # GM-nek
+
+        # === Ábrák mentésének helye === 
+        ROOT = Path(__file__).parent
+        FIG_FOLDER = ROOT.parent / "data" / "figs"
+
+
 
         # === Adatok beolvasása === 
-        ROOT = Path(__file__).parent
         DATA_FOLDER = ROOT.parent / "data"
 
         # MCTS-es file-ok kigyűjtése egy listába
@@ -128,26 +142,58 @@ if __name__ == "__main__":
             files_tmp = []
             
 
+        # Adatok két teszthalmazra bontása:
+        battle_sets = []
+        tmp_row = []
+
+        for files_with_c in files_multidim:
+            for i in range(2):
+                for j in range(10):
+                    tmp_row.append(files_with_c[i * 9 + j])
+                battle_sets.append([])
+                battle_sets[-1] = c.deepcopy(tmp_row)
+                tmp_row = []
+
+
+
         # === Egymás elleni meccsek lejátszása ===
         game = infinite_tictactoe()
         mcts_player1 = mcts_player(PLAY)
         mcts_player2 = mcts_player(PLAY)
 
-        matrix_dim = len(files_multidim[0])
-        result_matrix = np.zeros((matrix_dim, matrix_dim), dtype=float)
-        for files_with_c in files_multidim: 
-            for f1 in range(len(files_with_c)):
-                experience_name1 = files_with_c[f1].file_name
+        print('Egymás ellen játszatás:')
+        for test_files in battle_sets: 
+            matrix_dim = len(test_files)
+            result_matrix = np.zeros((matrix_dim, matrix_dim), dtype=float)
+
+            plot_start = test_files[0].iteration
+            plot_step = test_files[0].iteration
+            print('Teszthalmaz:')
+            for f1 in range(len(test_files)):
+                experience_name1 = test_files[f1].file_name
                 mcts_player1.set_experience(experience_name1)
 
-                for f2 in range(len(files_with_c)):
-                    experience_name2 = files_with_c[f2].file_name
+                for f2 in range(len(test_files)):
+                    experience_name2 = test_files[f2].file_name
                     mcts_player2.set_experience(experience_name2)
 
-                    GM = game_master(mcts_player1, mcts_player2, game)
-        
-                    result = GM.play()
+                    result_summary = [0, 0]
+                    max_plays = 100
+                    for game_iter in range(max_plays):
+                        GM = game_master(mcts_player1, mcts_player2, game)
+            
+                        result = GM.play()
 
-                    result_matrix[f1][f2] = result
+                        if result == 0.5:
+                            result_summary[0] += 0.5
+                            result_summary[1] += 0.5
+                        else:
+                            result_summary[result] += 1
 
-        plot_matrix(result_matrix)
+                    result_matrix[f2][f1] = (max_plays - result_summary[0]) / max_plays
+                print(f1, test_files[f1].file_name, 'Lejátszva')
+
+
+            plot_matrix(result_matrix, plot_start, plot_step, test_files[0].param, FIG_FOLDER)
+            print('Ábra elmentve')
+            print('\n')

@@ -117,6 +117,8 @@ class mcts_player(abstract_player):
             return mcts_val
 
         else:
+            if self.PLAY == 1:
+                return 0.0
             return 10000.0
 
 
@@ -194,4 +196,4 @@ class mcts_player(abstract_player):
                 if self.iter_num % (iteration // frac) == 0:
                     file_name = 'mcts-' + game_name + '-i' + str(self.iter_num) + '-c' + str(self.c)[0:4]
                     self.save_experience( file_name )
-                    print(self.iter_num,'-> saved: ' + file_name)
+                    print(self.iter_num,'-> mentve: ' + file_name)
