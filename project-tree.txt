@@ -1,0 +1,29 @@
+.
+`-- codes
+    |-- games
+    |   |-- abstract_game_display.py
+    |   |-- abstract_game.py
+    |   |-- game_master.py
+    |   |-- infinite_tictactoe
+    |   |   |-- infinite_tictactoe_basic.py
+    |   |   |-- infinite_tictactoe_display.py
+    |   |   |-- infinite_tictactoe_game.py
+    |   |   |-- infinite_tictactoe_io.py
+    |   |   |-- infinite_tictactoe_transformations_matrices.py
+    |   |   |-- infinite_tictactoe_transformations.py
+    |   |   `-- __init__.py
+    |   `-- __init__.py
+    |-- main.py
+    |-- players
+    |   |-- abstract_player.py
+    |   |-- homo_sapiens_player.py
+    |   |-- __init__.py
+    |   |-- mcts_player.py
+    |   |-- minimax_alphabeta_player.py
+    |   |-- minimax_player.py
+    |   `-- random_player.py
+    `-- utils
+        |-- __init__.py
+        |-- plot_matrix.py
+        |-- runtime.py
+        `-- side.py

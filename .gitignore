@@ -2,6 +2,7 @@
 *#
 *.swp
 .*.*
+*.zip
 
 bin/
 obj/

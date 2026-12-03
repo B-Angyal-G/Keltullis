@@ -25,7 +25,7 @@ def plot_matrix( matrix : list[list[int]] | NDArray[np.int32],
 
     # Színskála felül
     cbar = fig.colorbar(im, ax=ax, location='top', fraction=0.046, pad=0.04, shrink=0.65, anchor=(0.2, 0.5))
-    cbar.set_label('Győztes értéke:  O: 0       X: 1', labelpad=8)
+    cbar.set_label('0 = kezdőjátékos győz, 1 = kezdőjátékos veszít', fontsize=16, labelpad=12)
 
 
     # c paraméter kiíratása
@@ -39,8 +39,8 @@ def plot_matrix( matrix : list[list[int]] | NDArray[np.int32],
     # Tengelybeosztás
     x_labels = np.arange(start, start + cols * step, step)
     y_labels = np.arange(start, start + rows * step, step)
-    ax.set_xticklabels(x_labels)
-    ax.set_yticklabels(y_labels)
+    ax.set_xticklabels(x_labels, fontsize=16)
+    ax.set_yticklabels(y_labels, fontsize=16)
 
     # Rácsozás
     ax.set_xticks(np.arange(-0.5, cols, 1), minor=True)
@@ -51,8 +51,8 @@ def plot_matrix( matrix : list[list[int]] | NDArray[np.int32],
     ax.tick_params(which='minor', bottom=False, left=False)
 
     # Tengelyfeliratok
-    ax.set_xlabel('Első játékos (tanítás itrációszáma)')
-    ax.set_ylabel('Második játékos (tanítás itrációszáma)')
+    ax.set_xlabel('Első játékos (tanítás itrációszáma)', fontsize=22, labelpad=12)
+    ax.set_ylabel('Második játékos (tanítás itrációszáma)', fontsize=22, labelpad=12)
 
     plt.tight_layout()
 
